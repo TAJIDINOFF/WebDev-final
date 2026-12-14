@@ -1,5 +1,9 @@
--- Demo data. The librarian password hash is a PLACEHOLDER:
--- it is replaced in step 2 (Auth) once bcrypt hashing is in place.
+-- Demo data (development / marking only).
+-- Demo librarian: librarian@library.test / Librarian123  (bcrypt cost 12 hash below).
+-- Change or remove this account before any real use.
+INSERT INTO users (full_name, email, password_hash, role) VALUES
+  ('Demo Librarian', 'librarian@library.test', '$2b$12$rLxxnl0Kvdu8PU4MlS/WI.s8kbsCcHBLI6Y5IlJrLcYIYALEDj4ry', 'librarian');
+
 INSERT INTO categories (name) VALUES
   ('Fiction'), ('Science'), ('Technology'), ('History'), ('Biography');
 
