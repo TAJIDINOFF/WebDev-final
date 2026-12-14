@@ -1,0 +1,124 @@
+# Viva notes (live notepad)
+
+Private study notes for the 10–15 min demo + ~5 min questioning.
+The brief says questioning is used to confirm the work is my own, so every answer
+below must be something I can explain in my own words and point to in the code.
+Sections for later build steps are marked TODO and filled in as they are built.
+
+> Tip: for every answer, (1) say WHAT, (2) say WHY, (3) show WHERE in the code.
+
+---
+
+## 0. 30-second project summary
+Library Management System. Members browse the catalogue, borrow and return books and see
+their fines. Librarians manage books/categories and see all loans. Node.js + Express REST API,
+PostgreSQL (4 related tables), JWT in an httpOnly cookie, bcrypt, deployed on Render over HTTPS.
+
+## 1. Architecture and request flow (report section 2 + 5)
+- Browser (EJS pages + Bootstrap + fetch) → HTTPS → Render (TLS terminated at the platform's
+  reverse proxy) → Express on `process.env.PORT` → `pg` pool → Render PostgreSQL (SSL).
+- Request path inside Express: `express.json` → `cookieParser` → router → `authenticate`
+  → `requireRole` → validation chain → `validate` → controller → `errorHandler`.
+- Where does each part run? HTML/CSS/JS in the browser; routing, auth, validation, SQL on the server.
+- **Q: Why REST?** Resources as nouns (`/api/books`), HTTP verbs for actions, status codes for
+  results; stateless so the server can scale and be tested with plain HTTP tools.
+- **Q: Server-side vs client-side validation?** Client-side = convenience (fast feedback).
+  Server-side = the real protection, because anyone can bypass the browser and call the API directly.
+
+## 2. Authentication and security (src/controllers/auth.controller.js, src/middleware/)
+- **bcrypt cost 12:** deliberately slow + salted per password, so stolen hashes are expensive to crack.
+  Cost 12 ≈ a few hundred ms per hash: negligible for a login, painful for an attacker.
+  bcrypt only uses the first 72 bytes, so the password max length is 72.
+- **JWT in httpOnly cookie** (not localStorage): JS cannot read the cookie, so an XSS bug cannot
+  steal the token. `SameSite=Strict` stops the cookie being sent on cross-site requests (CSRF defence).
+  `Secure` (production) = HTTPS only.
+- **Statelessness:** HTTP keeps no memory between requests; the JWT cookie carries identity
+  (`id`, `role`) and is verified with `JWT_SECRET` on every request. No server-side session store.
+- **JWT trade-off (be honest):** a JWT cannot be revoked before it expires; mitigated by a short
+  expiry (`JWT_EXPIRES_IN=1h`). Logout only clears the cookie. Alternative = server sessions
+  (easy revocation but needs a store such as Redis/DB).
+- **Role is never read from the request body.** Register always inserts `member`. Test: register
+  with `"role":"librarian"` → stored as `member`.
+- **Generic login error + dummy hash compare:** same message and similar timing for "unknown email"
+  and "wrong password" → prevents user enumeration.
+- **401 vs 403:** 401 = not authenticated (no/invalid token); 403 = authenticated but not allowed (wrong role).
+- **SQL injection:** parameterised queries (`$1, $2`) only. The driver sends SQL and values separately,
+  so input is never executed as SQL. Dynamic WHERE (book search) concatenates only `$n` placeholders;
+  values stay in the params array. Demo: search `' OR 1=1 --` returns 0 rows.
+- **Input validation:** express-validator on every route; `validate` returns 400 + field list.
+  Cover URL limited to http/https (blocks `javascript:` URLs → XSS).
+- **XSS:** EJS escapes output (`<%= %>`); never use `<%- %>` for user data. (TODO confirm in views)
+- TODO (step 6): helmet, CORS, rate limit, body limit — explain each header/limit.
+
+## 3. Database (schema.sql) (report section 4)
+- Tables: `users`, `categories`, `books`, `loans`. Relations: category 1—N books; user 1—N loans;
+  book 1—N loans (a user↔book many-to-many resolved by `loans`).
+- Normalisation: no repeated groups; category name stored once (3NF); loans reference ids.
+- Constraints worth naming: `UNIQUE(email)`, `UNIQUE(isbn)`, `CHECK(role IN (...))`,
+  `CHECK(available_copies >= 0)`, FKs.
+- **ON DELETE choices (they ask!):**
+  - `books.category_id … SET NULL` → deleting a category keeps the books.
+  - `loans.user_id … CASCADE` → deleting a user removes their loans.
+  - `loans.book_id … RESTRICT` → a book with loan history cannot be deleted (audit trail) → API returns 409.
+- Indexes on `books.category_id`, `loans.user_id`, `loans.book_id` for joins/history lookups.
+- DATE columns returned as strings (`types.setTypeParser`) to avoid time-zone day shifts.
+- NUMERIC (money) comes back as a string to avoid floating-point errors; `ROUND(...,2)` for display.
+- **Q: Why PostgreSQL over MongoDB?** Data is relational with integrity rules (FKs, CHECKs, transactions);
+  a document DB would push that logic into app code.
+- **Q: Why raw `pg` instead of an ORM?** Fewer dependencies, SQL is visible and defensible, still safe
+  because of parameterisation. Trade-off: more boilerplate, no migrations tooling. (Could mention Prisma/Sequelize.)
+
+## 4. Transactions and concurrency (src/controllers/loans.controller.js, src/db/transaction.js)
+- Borrow = INSERT loan + decrement `available_copies`. Return = UPDATE loan + increment.
+  Both are **one transaction** (`BEGIN … COMMIT`, `ROLLBACK` on error) → atomic: no loan without
+  a decrement, no decrement without a loan.
+- **`SELECT … FOR UPDATE`** locks the book row so concurrent borrowers are serialised.
+  Tested: 5 users borrow the last copy simultaneously → exactly one `201`, four `409`.
+  Without the lock, two requests could both read `available_copies = 1` (race condition → overselling).
+- Rules enforced server-side: no copies → 409; overdue unreturned loan → 409; already borrowing the same book → 409.
+- Fine: `GREATEST(0, CURRENT_DATE - due_date) * FINE_PER_DAY` computed **in SQL on return**;
+  while a loan is still out, `current_fine` shows the fine accrued so far. Rates from env vars.
+  Example: 10 days overdue × 0.50 = 5.00.
+- Return permission: borrower or librarian; someone else's loan → 403.
+- Known limitation: there is no "paid" flag — "unpaid overdue" is interpreted as "overdue and not yet
+  returned". Fine is settled when the book is returned. (Mention as future work: payments table.)
+
+## 5. Networking (report section 2) — evidence to capture from the DEPLOYED app
+Pick two endpoints and be ready to show them in DevTools → Network:
+1. `POST /api/auth/login` — 200 (sets cookie), 401 (wrong password), 400 (invalid body).
+   Headers: `Content-Type: application/json`; response `Set-Cookie: token=…; HttpOnly; Secure; SameSite=Strict`.
+2. `POST /api/loans` — 201 (created), 401 (no cookie), 404 (no such book), 409 (no copies/overdue).
+- Be able to say: DNS resolves the Render hostname to an IP; browser connects on port 443 (HTTPS),
+  Render forwards to my app's `PORT`; origin = scheme + host + port; TLS gives confidentiality,
+  integrity and server authentication (certificate); HSTS tells browsers to use HTTPS.
+- CORS: browsers block cross-origin reads unless the server allows it; my app serves its own pages,
+  so I allow only my own origin (`CORS_ORIGIN`). CORS is a browser protection — it does not stop curl.
+- Status codes I use: 200, 201, 204, 400, 401, 403, 404, 409, 500.
+
+## 6. Deployment / server config (report section 3) — TODO (step 7)
+- Render web service + Render PostgreSQL; build `npm install`, start `npm start`;
+  env vars in the dashboard (never in git); bind `process.env.PORT`; DB SSL in production.
+- Must also explain the Nginx + PM2 + Let's Encrypt + firewall alternative and why I chose Render.
+
+## 7. Justification of choices (report section 6) — framework: Express vs …; DB: PostgreSQL vs MongoDB;
+auth: JWT cookie vs sessions; hosting: Render vs Azure/self-managed. Prepare 1 rejected alternative + reason each.
+TODO: fill with references once the report is written.
+
+## 8. Testing — TODO (step 8)
+Plan: functional, validation, security (SQL injection attempt, missing token, wrong role, rate limit),
+plus the concurrency test above.
+
+## 9. Things to be honest about (critical evaluation)
+- JWT not revocable; no refresh tokens; no CSRF token (relies on SameSite=Strict).
+- No payments for fines; no email notifications; no password reset.
+- Demo librarian credentials are in `seed.sql` (change on the deployed DB).
+- Rate limiting is in-memory (resets on restart / not shared across instances). (TODO step 6)
+
+## 10. AI acknowledgement (report section 8)
+Claude Code was used as a coding assistant. I must declare this in the report and be able to explain
+every part of the code myself. Keep the commit history and this notes file as evidence of my process.
+
+## 11. Quick demo script (10–15 min) — TODO refine after frontend
+1. Show live HTTPS URL (padlock). 2. Register → login (show cookie flags in DevTools).
+3. Member: search/filter, borrow, my loans. 4. Librarian: add/edit/delete book, dashboard, mark return.
+5. DevTools: show one request/response. 6. Show code: auth middleware, loans transaction, pool.js. 7. Commit history.
