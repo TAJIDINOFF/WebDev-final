@@ -8,7 +8,7 @@ Rules that apply to everyone: a loan lasts **14 days**; every day overdue adds a
 are configurable by the administrator); you cannot borrow a book with no free copies, and you cannot borrow
 while you still hold an overdue book.
 
-> Screenshots use demo data with placeholder covers; on the live site the real cover images are shown.
+> Screenshots use demo data; books without a cover image show the blue "No cover" placeholder, on the live site the real covers are shown.
 
 ## For members
 

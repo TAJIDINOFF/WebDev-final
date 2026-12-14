@@ -1,5 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" role="img" aria-label="No cover available">
-  <rect width="200" height="300" fill="#dee2e6"/>
-  <rect x="30" y="40" width="140" height="220" rx="6" fill="#adb5bd"/>
-  <text x="100" y="160" font-family="Arial, sans-serif" font-size="16" text-anchor="middle" fill="#495057">No cover</text>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6366f1"/>
+      <stop offset="1" stop-color="#0ea5e9"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="300" fill="url(#g)"/>
+  <rect x="48" y="78" width="104" height="132" rx="6" fill="none" stroke="#fff" stroke-opacity="0.85" stroke-width="5"/>
+  <line x1="72" y1="78" x2="72" y2="210" stroke="#fff" stroke-opacity="0.85" stroke-width="5"/>
+  <text x="100" y="248" font-family="Arial, sans-serif" font-size="15" text-anchor="middle" fill="#fff" fill-opacity="0.95">No cover</text>
 </svg>

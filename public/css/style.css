@@ -1,15 +1,160 @@
-/* Small additions on top of Bootstrap */
+/* Visual theme on top of Bootstrap 5.
+   Everything lives here (no inline styles) because the Content-Security-Policy forbids them.
+   Colours are CSS variables, so the whole look can be changed in this one block. */
+:root {
+  --lib-primary: #4f46e5;       /* indigo */
+  --lib-primary-dark: #3730a3;
+  --lib-accent: #0ea5e9;        /* sky */
+  --lib-bg: #f5f6fb;
+  --lib-surface: #ffffff;
+  --lib-text: #1e2235;
+  --lib-radius: 0.9rem;
+  --lib-shadow: 0 2px 10px rgba(30, 34, 53, 0.07);
+  --lib-shadow-hover: 0 12px 28px rgba(30, 34, 53, 0.16);
+
+  /* Re-point Bootstrap's own variables so buttons, links, pills and focus rings follow the theme */
+  --bs-primary: var(--lib-primary);
+  --bs-primary-rgb: 79, 70, 229;
+  --bs-link-color: var(--lib-primary);
+  --bs-link-color-rgb: 79, 70, 229;
+  --bs-link-hover-color: var(--lib-primary-dark);
+  --bs-link-hover-color-rgb: 55, 48, 163;
+  --bs-body-color: var(--lib-text);
+  --bs-border-radius: 0.6rem;
+}
+body {
+  background: var(--lib-bg);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+}
+main { flex: 1 0 auto; }
+h1, h2, h3, .h3, .h4, .h5 { font-weight: 650; letter-spacing: -0.01em; }
+
+/* Buttons */
+.btn-primary {
+  --bs-btn-bg: var(--lib-primary); --bs-btn-border-color: var(--lib-primary);
+  --bs-btn-hover-bg: var(--lib-primary-dark); --bs-btn-hover-border-color: var(--lib-primary-dark);
+  --bs-btn-active-bg: var(--lib-primary-dark); --bs-btn-active-border-color: var(--lib-primary-dark);
+  --bs-btn-disabled-bg: var(--lib-primary); --bs-btn-disabled-border-color: var(--lib-primary);
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--lib-primary); --bs-btn-border-color: var(--lib-primary);
+  --bs-btn-hover-bg: var(--lib-primary); --bs-btn-hover-border-color: var(--lib-primary);
+  --bs-btn-active-bg: var(--lib-primary-dark); --bs-btn-active-border-color: var(--lib-primary-dark);
+}
+.btn { font-weight: 500; }
+.form-control:focus, .form-select:focus, .form-check-input:focus {
+  border-color: var(--lib-primary);
+  box-shadow: 0 0 0 0.2rem rgba(79, 70, 229, 0.18);
+}
+.form-check-input:checked { background-color: var(--lib-primary); border-color: var(--lib-primary); }
+
+/* Navbar */
+.navbar {
+  background: linear-gradient(90deg, #1e1b4b 0%, var(--lib-primary-dark) 100%) !important;
+  box-shadow: 0 2px 12px rgba(30, 27, 75, 0.35);
+}
+.navbar-brand { font-weight: 700; letter-spacing: 0.01em; }
+.navbar .nav-link { border-radius: 0.5rem; padding-left: 0.75rem; padding-right: 0.75rem; }
+.navbar .nav-link:hover { background: rgba(255, 255, 255, 0.1); }
+
+/* Hero banner on the catalogue */
+.hero {
+  background: linear-gradient(120deg, var(--lib-primary) 0%, var(--lib-accent) 100%);
+  color: #fff;
+  border-radius: var(--lib-radius);
+  padding: 2rem 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--lib-shadow);
+}
+.hero h1 { font-size: calc(1.4rem + 0.8vw); margin-bottom: 0.25rem; }
+.hero p { margin: 0; opacity: 0.92; }
+
+/* Filter bar */
+#filters {
+  background: var(--lib-surface);
+  border-radius: var(--lib-radius);
+  box-shadow: var(--lib-shadow);
+  padding: 1rem 0.75rem 0.5rem;
+  margin-left: 0; margin-right: 0;
+}
+#filters .form-label { font-size: 0.8rem; font-weight: 600; color: #6b7080; text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* Book cards */
 .book-cover {
   aspect-ratio: 2 / 3;       /* same shape for every cover, no layout jumping */
   object-fit: cover;
   background: #e9ecef;
+  border-radius: var(--lib-radius) var(--lib-radius) 0 0;
+}
+#bookDetails .book-cover { border-radius: var(--lib-radius); box-shadow: var(--lib-shadow-hover); }
+.card {
+  border: 0;
+  border-radius: var(--lib-radius);
+  box-shadow: var(--lib-shadow);
+  background: var(--lib-surface);
+}
+#results .card { transition: transform 0.18s ease, box-shadow 0.18s ease; overflow: hidden; }
+#results .card:hover { transform: translateY(-4px); box-shadow: var(--lib-shadow-hover); }
+@media (prefers-reduced-motion: reduce) {
+  #results .card { transition: none; }
+  #results .card:hover { transform: none; }
 }
 .card .card-title { font-size: 1rem; }
+.card-footer { border-top: 0; padding-bottom: 0.9rem; }
 .line-clamp-2 {
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
+.badge { font-weight: 600; letter-spacing: 0.02em; }
 
-/* Narrow centred pages and search boxes (kept in CSS because the Content-Security-Policy forbids inline styles) */
+/* Statistic cards on the librarian dashboard */
+#stats .card { border-top: 4px solid var(--lib-primary); }
+#stats .card .fs-3, #stats .card .h3, #stats .card .display-6 { color: var(--lib-primary-dark); }
+#stats .card.border-danger { border-top-color: #dc3545; }
+#stats .card.border-danger .fs-3, #stats .card.border-danger .h3, #stats .card.border-danger .display-6 { color: #dc3545; }
+
+/* Tables sit on white rounded panels */
+.table-responsive {
+  background: var(--lib-surface);
+  border-radius: var(--lib-radius);
+  box-shadow: var(--lib-shadow);
+  padding: 0.25rem 0.75rem;
+}
+.table { --bs-table-bg: transparent; margin-bottom: 0; }
+.table thead th {
+  font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: #6b7080;
+  border-bottom-width: 2px;
+}
+.list-group { border-radius: var(--lib-radius); box-shadow: var(--lib-shadow); overflow: hidden; }
+
+/* Librarian section tabs */
+.nav-pills .nav-link { color: var(--lib-text); border-radius: 2rem; padding: 0.4rem 1rem; }
+.nav-pills .nav-link:hover { background: rgba(79, 70, 229, 0.1); }
+.nav-pills .nav-link.active { background: var(--lib-primary); color: #fff; }
+
+/* Login, register, profile: the form becomes a card */
+.narrow-sm form, .narrow-md form {
+  background: var(--lib-surface);
+  border-radius: var(--lib-radius);
+  box-shadow: var(--lib-shadow);
+  padding: 1.5rem;
+}
+.narrow-sm > h1, .narrow-md > h1 { text-align: center; }
+
+/* Alerts, modals, dropdowns */
+.alert { border: 0; border-radius: var(--lib-radius); box-shadow: var(--lib-shadow); }
+.modal-content { border: 0; border-radius: var(--lib-radius); }
+.dropdown-menu { border: 0; border-radius: 0.7rem; box-shadow: var(--lib-shadow-hover); }
+
+/* Pagination */
+.page-link { color: var(--lib-primary); border-radius: 0.5rem; margin: 0 0.15rem; border: 0; }
+.page-item.active .page-link { background: var(--lib-primary); }
+
+/* Footer */
+footer { background: var(--lib-surface); }
+
+/* Narrow centred pages and search boxes */
 .narrow-sm { max-width: 440px; }
 .narrow-md { max-width: 560px; }
 .search-box { max-width: 320px; }
