@@ -1,0 +1,37 @@
+erDiagram
+    users ||--o{ loans : "borrows"
+    books ||--o{ loans : "is borrowed in"
+    categories |o--o{ books : "groups"
+
+    users {
+        int id PK
+        varchar full_name "NOT NULL, max 100"
+        varchar email UK "NOT NULL, unique"
+        text password_hash "NOT NULL, bcrypt"
+        varchar role "member or librarian"
+        timestamptz created_at
+    }
+    categories {
+        int id PK
+        varchar name UK "NOT NULL, unique"
+    }
+    books {
+        int id PK
+        varchar title "NOT NULL"
+        varchar author "NOT NULL"
+        varchar isbn UK "unique, optional"
+        int category_id FK "ON DELETE SET NULL"
+        int total_copies "CHECK >= 0"
+        int available_copies "CHECK >= 0"
+        text cover_url
+        timestamptz created_at
+    }
+    loans {
+        int id PK
+        int user_id FK "ON DELETE CASCADE"
+        int book_id FK "ON DELETE RESTRICT"
+        date borrowed_at "NOT NULL"
+        date due_date "NOT NULL"
+        date returned_at "NULL while on loan"
+        numeric fine "default 0"
+    }
