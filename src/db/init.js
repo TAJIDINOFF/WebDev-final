@@ -9,6 +9,7 @@ require('dotenv').config();
 const fs = require('fs');
 const path = require('path');
 const bcrypt = require('bcrypt');
+const validator = require('validator');
 const pool = require('./pool');
 const withTransaction = require('./transaction');
 
@@ -25,7 +26,11 @@ async function main() {
   if (!process.env.DATABASE_URL) fail('DATABASE_URL is not set');
   if (reset && isProduction) fail('--reset is not allowed in production (it would delete all data)');
 
-  const email = process.env.LIBRARIAN_EMAIL || 'librarian@library.test';
+  // The login form normalises e-mails (lower case; Gmail dots and +tags removed), so the stored address must be
+  // normalised the same way, otherwise the librarian could never log in.
+  const rawEmail = (process.env.LIBRARIAN_EMAIL || 'librarian@library.test').trim();
+  if (!validator.isEmail(rawEmail)) fail('LIBRARIAN_EMAIL is not a valid e-mail address');
+  const email = validator.normalizeEmail(rawEmail);
   let password = process.env.LIBRARIAN_PASSWORD;
   if (!password) {
     // A known default password is acceptable on a developer machine, never in production.
