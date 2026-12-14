@@ -42,7 +42,13 @@ Press **Return** when you give the book back. The fine is calculated at that mom
 
 ![My loans](images/05-my-loans.png)
 
-### 5. Edit your profile
+### 5. Dark mode
+Press the 🌙 / ☀️ button in the navigation bar to switch between light and dark mode. The first time, the site
+follows your device's setting; after that it remembers your choice in this browser.
+
+![Dark mode](images/10-dark-catalogue.png)
+
+### 6. Edit your profile
 Open **Profile** (click your name) to change your name or e-mail, or to set a new password. Changing the
 password needs your current password.
 

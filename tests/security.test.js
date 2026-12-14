@@ -39,6 +39,15 @@ describe('security headers (helmet)', () => {
       expect(html).not.toMatch(/\son[a-z]+="/i);
     }
   });
+
+  test('dark mode is an external script (allowed by CSP): pages link it and it is served as JavaScript', async () => {
+    const html = (await request(app).get('/')).text;
+    expect(html).toContain('<script src="/js/theme.js"></script>');
+    expect(html).toContain('id="themeToggle"');
+    const js = await request(app).get('/js/theme.js');
+    expect(js.status).toBe(200);
+    expect(js.headers['content-type']).toMatch(/javascript/);
+  });
 });
 
 describe('CORS', () => {

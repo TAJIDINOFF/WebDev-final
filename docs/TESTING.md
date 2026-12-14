@@ -31,7 +31,7 @@ Each test file rebuilds the schema and demo data first, so tests do not depend o
 | Concurrency | 5 and then 30 members race for the last copy: exactly one 201, the rest 409, never a 500; copies out = active loans | `loans` | |
 
 ## Results
-Last run: **7 test suites, 112 tests, all passing** (about 8 seconds).
+Last run: **7 test suites, 113 tests, all passing** (about 8 seconds).
 
 | File | Tests |
 |---|---|

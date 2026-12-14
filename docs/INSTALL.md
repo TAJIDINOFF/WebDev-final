@@ -68,7 +68,7 @@ Log in as the librarian with `LIBRARIAN_EMAIL` and `LIBRARIAN_PASSWORD`, or regi
 
 ## 6. Run the tests
 ```bash
-npm test                 # 112 tests, about 8 seconds
+npm test                 # 113 tests, about 8 seconds
 npm run test:coverage    # plus a coverage table
 ```
 See [TESTING.md](TESTING.md) for what is covered.

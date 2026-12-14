@@ -11,7 +11,8 @@ returns and fines.
   books, see their loan history and fines, edit their profile.
 - **Librarians:** dashboard (counts, overdue loans, recent activity), create/edit/delete books and
   categories, list members and all loans, mark returns.
-- Book cover images, responsive Bootstrap 5 layout, client-side and server-side validation.
+- Book cover images, responsive Bootstrap 5 layout, light and dark mode (follows the device, remembers the choice),
+  client-side and server-side validation.
 
 ## Tech stack
 Node.js 22 / Express 5, PostgreSQL (`pg`), EJS views, Bootstrap 5 (CDN, with SRI hashes), vanilla JavaScript
@@ -27,7 +28,7 @@ createdb library && createdb library_test
 cp .env.example .env        # then edit DATABASE_URL, JWT_SECRET, ...
 npm run db:init             # tables, demo books, librarian account
 npm run dev                 # http://localhost:3000
-npm test                    # 112 tests
+npm test                    # 113 tests
 ```
 Full steps and the environment-variable table: [docs/INSTALL.md](docs/INSTALL.md).
 
