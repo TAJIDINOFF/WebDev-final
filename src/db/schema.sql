@@ -1,10 +1,5 @@
 -- Library Management System schema (PostgreSQL)
--- Safe to re-run during development: drops tables in dependency order first.
-DROP TABLE IF EXISTS loans;
-DROP TABLE IF EXISTS books;
-DROP TABLE IF EXISTS categories;
-DROP TABLE IF EXISTS users;
-
+-- Applied by `npm run db:init` (src/db/init.js), which only runs it on an EMPTY database.
 CREATE TABLE users (
   id SERIAL PRIMARY KEY,
   full_name VARCHAR(100) NOT NULL,

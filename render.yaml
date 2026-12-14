@@ -1,0 +1,45 @@
+# Render Blueprint: one web service + one PostgreSQL database.
+# Field names follow https://render.com/docs/blueprint-spec - items marked VERIFY were not checked
+# against the live docs when this file was written; confirm them in the Render dashboard on first deploy.
+services:
+  - type: web
+    name: library-system
+    runtime: node
+    plan: free                      # VERIFY plan name. Free web services sleep after 15 min without traffic.
+    region: frankfurt               # VERIFY: must be the SAME region as the database below.
+    buildCommand: npm install
+    # db:init is safe to run on every start: it only creates tables on an EMPTY database.
+    startCommand: npm run db:init && npm start
+    healthCheckPath: /api/health    # Render waits for a 2xx here before sending traffic to a new deploy.
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL           # Render fills this in from the database below (kept out of git).
+        fromDatabase:
+          name: library-db
+          property: connectionString
+      - key: JWT_SECRET             # Render generates a random secret; it never appears in the repository.
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 1h
+      - key: CORS_ORIGIN            # You type this in the dashboard: https://<your-service>.onrender.com
+        sync: false
+      - key: LIBRARIAN_EMAIL
+        sync: false
+      - key: LIBRARIAN_PASSWORD     # You type this in the dashboard; used once, when the database is first created.
+        sync: false
+      - key: LOAN_DAYS
+        value: "14"
+      - key: FINE_PER_DAY
+        value: "0.50"
+      - key: AUTH_RATE_LIMIT_MAX
+        value: "10"
+      - key: API_RATE_LIMIT_MAX
+        value: "300"
+
+databases:
+  - name: library-db
+    plan: free                      # VERIFY: free databases EXPIRE 30 days after creation (14-day grace, then deleted).
+    region: frankfurt               # VERIFY: same region as the web service.
+    postgresMajorVersion: "16"      # VERIFY supported versions.
+    ipAllowList: []                 # VERIFY: empty list = reachable only from inside Render (no public access).
