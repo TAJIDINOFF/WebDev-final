@@ -47,8 +47,27 @@ PostgreSQL (4 related tables), JWT in an httpOnly cookie, bcrypt, deployed on Re
   values stay in the params array. Demo: search `' OR 1=1 --` returns 0 rows.
 - **Input validation:** express-validator on every route; `validate` returns 400 + field list.
   Cover URL limited to http/https (blocks `javascript:` URLs → XSS).
-- **XSS:** EJS escapes output (`<%= %>`); never use `<%- %>` for user data. (TODO confirm in views)
+- **XSS:** see section 2b (textContent + EJS escaping). `<%- include() %>` is only used for partials, never for user data.
 - TODO (step 6): helmet, CORS, rate limit, body limit — explain each header/limit.
+
+## 2b. Frontend (report section 5) (views/, public/js/)
+- **Split of responsibility:** the server renders the page shell with EJS (navbar adapts to the logged-in
+  user, protected pages redirect to /login); the browser then loads data with `fetch` from the REST API
+  and updates the DOM, so search/filter/borrow/return never reload the page.
+- **Why EJS + fetch instead of React?** Fewer dependencies and no build step; every line is explainable.
+  Trade-off: more manual DOM code, no component reuse like a SPA framework.
+- **XSS defence:** all dynamic text is inserted with `textContent` (via the `el()` helper), never `innerHTML`;
+  EJS `<%= %>` escapes output. Test: searching `<img src=x onerror=alert(1)>` is shown/handled as plain text.
+- **Open-redirect defence:** `?next=` after login is only followed if it starts with `/` and not `//`
+  (`safeNext()` in auth.js). Test: `?next=//evil.com` ends on `/`.
+- **Client-side validation:** HTML5 attributes (`required`, `type=email`, `minlength`, `pattern`) + Bootstrap
+  `was-validated` + JS check that the confirm-password matches. Server re-validates anyway (never trust the client).
+- **Search UX:** 300 ms debounce (fewer requests while typing); a request counter ignores slow responses that
+  arrive out of order (otherwise old results could overwrite newer ones).
+- **Responsive:** Bootstrap grid `row-cols-2 / md-3 / lg-4`, collapsing navbar, `table-responsive`. Checked at 375 px and 1280 px.
+- **Multimedia:** book covers (`cover_url`), fixed 2:3 aspect ratio, lazy loading, placeholder SVG on load error.
+- **Bootstrap from CDN with SRI** (`integrity` hash): the browser refuses the file if the CDN content were tampered with.
+- Navbar name comes from the JWT payload (`name`), so no extra DB query per page.
 
 ## 3. Database (schema.sql) (report section 4)
 - Tables: `users`, `categories`, `books`, `loans`. Relations: category 1—N books; user 1—N loans;

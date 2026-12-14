@@ -1,0 +1,10 @@
+/* Small additions on top of Bootstrap */
+.book-cover {
+  aspect-ratio: 2 / 3;       /* same shape for every cover, no layout jumping */
+  object-fit: cover;
+  background: #e9ecef;
+}
+.card .card-title { font-size: 1rem; }
+.line-clamp-2 {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}

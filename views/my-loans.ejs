@@ -1,0 +1,16 @@
+<%- include('partials/head') %>
+<%- include('partials/navbar') %>
+<main class="container py-4">
+  <h1 class="h3 mb-3">My loans</h1>
+  <div id="alerts"></div>
+  <div id="fineSummary"></div>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr>
+        <th>Book</th><th>Borrowed</th><th>Due</th><th>Returned</th><th>Fine</th><th>Status</th><th></th>
+      </tr></thead>
+      <tbody id="loanRows"><tr><td colspan="7" class="text-muted">Loading…</td></tr></tbody>
+    </table>
+  </div>
+</main>
+<%- include('partials/footer', { scripts: ['/js/my-loans.js'] }) %>

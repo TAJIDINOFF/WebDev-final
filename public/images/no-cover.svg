@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" role="img" aria-label="No cover available">
+  <rect width="200" height="300" fill="#dee2e6"/>
+  <rect x="30" y="40" width="140" height="220" rx="6" fill="#adb5bd"/>
+  <text x="100" y="160" font-family="Arial, sans-serif" font-size="16" text-anchor="middle" fill="#495057">No cover</text>
+</svg>

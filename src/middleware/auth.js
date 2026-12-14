@@ -8,7 +8,7 @@ function authenticate(req, res, next) {
 
   try {
     const payload = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = { id: payload.id, role: payload.role };
+    req.user = { id: payload.id, role: payload.role, name: payload.name };
     return next();
   } catch (err) {
     // Expired, tampered or malformed token: same generic answer for all.
