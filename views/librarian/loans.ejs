@@ -1,0 +1,23 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<main class="container py-4">
+  <h1 class="h3 mb-3">Librarian</h1>
+  <%- include('../partials/librarian-nav') %>
+  <div id="alerts"></div>
+
+  <div id="statusFilter" class="btn-group mb-3" role="group" aria-label="Filter loans by status">
+    <button type="button" class="btn btn-outline-primary active" data-status="">All</button>
+    <button type="button" class="btn btn-outline-primary" data-status="active">On loan</button>
+    <button type="button" class="btn btn-outline-primary" data-status="overdue">Overdue</button>
+    <button type="button" class="btn btn-outline-primary" data-status="returned">Returned</button>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Member</th><th>Book</th><th>Borrowed</th><th>Due</th><th>Returned</th><th>Fine</th><th>Status</th><th></th></tr></thead>
+      <tbody id="loanRows"><tr><td colspan="8" class="text-muted">Loading…</td></tr></tbody>
+    </table>
+  </div>
+  <nav aria-label="Loan pages"><ul id="pagination" class="pagination justify-content-center"></ul></nav>
+</main>
+<%- include('../partials/footer', { scripts: ['/js/librarian-loans.js'] }) %>

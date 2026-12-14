@@ -1,0 +1,17 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<main class="container py-4">
+  <h1 class="h3 mb-3">Librarian</h1>
+  <%- include('../partials/librarian-nav') %>
+  <div id="alerts"></div>
+
+  <input id="search" type="search" class="form-control mb-3" style="max-width: 320px;" placeholder="Search name or email" maxlength="100" aria-label="Search members">
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>On loan</th><th>Overdue</th></tr></thead>
+      <tbody id="userRows"><tr><td colspan="6" class="text-muted">Loading…</td></tr></tbody>
+    </table>
+  </div>
+  <nav aria-label="Member pages"><ul id="pagination" class="pagination justify-content-center"></ul></nav>
+</main>
+<%- include('../partials/footer', { scripts: ['/js/librarian-users.js'] }) %>

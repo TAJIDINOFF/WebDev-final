@@ -38,8 +38,8 @@ function el(tag, props = {}, children = []) {
 }
 
 // Bootstrap alert inside #alerts (replaces any previous one).
-function showAlert(message, type = 'danger', details) {
-  const box = document.getElementById('alerts');
+function showAlert(message, type = 'danger', details, targetId = 'alerts') {
+  const box = document.getElementById(targetId);
   if (!box) return;
   const alert = el('div', { class: `alert alert-${type} alert-dismissible fade show`, role: 'alert' }, [
     el('span', { text: message }),
@@ -49,7 +49,24 @@ function showAlert(message, type = 'danger', details) {
   }
   alert.append(el('button', { type: 'button', class: 'btn-close', 'data-bs-dismiss': 'alert', 'aria-label': 'Close' }));
   box.replaceChildren(alert);
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (targetId === 'alerts') window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+const money = (v) => `£${Number(v).toFixed(2)}`;
+
+// Bootstrap pagination into the <ul> `list`; calls onPage(n) when a page is chosen.
+function renderPagination(list, page, total, pageSize, onPage) {
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  list.replaceChildren();
+  if (pages <= 1) return;
+  const item = (label, target, disabled, active) => {
+    const link = el('a', { class: 'page-link', href: '#', text: label });
+    link.addEventListener('click', (e) => { e.preventDefault(); if (!disabled && !active) onPage(target); });
+    return el('li', { class: `page-item${disabled ? ' disabled' : ''}${active ? ' active' : ''}` }, [link]);
+  };
+  list.append(item('Previous', page - 1, page === 1, false));
+  for (let p = 1; p <= pages; p += 1) list.append(item(String(p), p, false, p === page));
+  list.append(item('Next', page + 1, page === pages, false));
 }
 
 const isLoggedIn = () => document.body.dataset.loggedIn === 'true';

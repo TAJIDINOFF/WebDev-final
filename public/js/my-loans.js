@@ -2,8 +2,6 @@
 const rows = document.getElementById('loanRows');
 const summary = document.getElementById('fineSummary');
 
-const money = (v) => `£${Number(v).toFixed(2)}`;
-
 function statusBadge(loan) {
   if (loan.returned_at) return el('span', { class: 'badge text-bg-secondary', text: 'Returned' });
   if (loan.overdue) return el('span', { class: 'badge text-bg-danger', text: 'Overdue' });

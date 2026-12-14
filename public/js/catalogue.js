@@ -48,20 +48,6 @@ function bookCard(book) {
   ]);
 }
 
-function renderPagination(page, total) {
-  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  pagination.replaceChildren();
-  if (pages <= 1) return;
-  const item = (label, target, disabled, active) => {
-    const link = el('a', { class: 'page-link', href: '#', text: label });
-    link.addEventListener('click', (e) => { e.preventDefault(); if (!disabled && !active) loadBooks(target); });
-    return el('li', { class: `page-item${disabled ? ' disabled' : ''}${active ? ' active' : ''}` }, [link]);
-  };
-  pagination.append(item('Previous', page - 1, page === 1, false));
-  for (let p = 1; p <= pages; p += 1) pagination.append(item(String(p), p, false, p === page));
-  pagination.append(item('Next', page + 1, page === pages, false));
-}
-
 async function loadBooks(page = 1) {
   currentPage = page;
   const myRequest = ++requestCounter;
@@ -78,7 +64,7 @@ async function loadBooks(page = 1) {
     resultInfo.textContent = data.total
       ? `Showing ${data.books.length} of ${data.total} book${data.total === 1 ? '' : 's'}`
       : 'No books match your search.';
-    renderPagination(data.page, data.total);
+    renderPagination(pagination, data.page, data.total, PAGE_SIZE, loadBooks);
   } catch (err) {
     showAlert(err.message);
   }

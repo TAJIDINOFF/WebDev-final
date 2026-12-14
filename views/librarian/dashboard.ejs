@@ -1,0 +1,21 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<main class="container py-4">
+  <h1 class="h3 mb-3">Librarian</h1>
+  <%- include('../partials/librarian-nav') %>
+  <div id="alerts"></div>
+
+  <div id="stats" class="row row-cols-2 row-cols-md-3 row-cols-lg-6 g-3 mb-4"></div>
+
+  <h2 class="h5">Overdue loans</h2>
+  <div class="table-responsive mb-4">
+    <table class="table table-sm align-middle">
+      <thead><tr><th>Member</th><th>Book</th><th>Due</th><th>Fine so far</th><th></th></tr></thead>
+      <tbody id="overdueRows"><tr><td colspan="5" class="text-muted">Loading…</td></tr></tbody>
+    </table>
+  </div>
+
+  <h2 class="h5">Recent activity</h2>
+  <ul id="recent" class="list-group"></ul>
+</main>
+<%- include('../partials/footer', { scripts: ['/js/librarian-dashboard.js'] }) %>

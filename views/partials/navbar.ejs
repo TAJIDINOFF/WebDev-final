@@ -11,12 +11,24 @@
         <% if (user) { %>
           <li class="nav-item"><a class="nav-link" href="/my-loans">My loans</a></li>
         <% } %>
+        <% if (user && user.role === 'librarian') { %>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Librarian</a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="/librarian">Dashboard</a></li>
+              <li><a class="dropdown-item" href="/librarian/books">Books</a></li>
+              <li><a class="dropdown-item" href="/librarian/categories">Categories</a></li>
+              <li><a class="dropdown-item" href="/librarian/loans">Loans</a></li>
+              <li><a class="dropdown-item" href="/librarian/users">Members</a></li>
+            </ul>
+          </li>
+        <% } %>
       </ul>
       <ul class="navbar-nav ms-auto align-items-md-center">
         <% if (user) { %>
-          <li class="nav-item"><span class="navbar-text me-md-3">
+          <li class="nav-item"><a class="nav-link me-md-2" href="/profile">
             <%= user.name %> <span class="badge text-bg-secondary"><%= user.role %></span>
-          </span></li>
+          </a></li>
           <li class="nav-item"><button id="logoutBtn" type="button" class="btn btn-outline-light btn-sm">Log out</button></li>
         <% } else { %>
           <li class="nav-item"><a class="nav-link" href="/login">Log in</a></li>

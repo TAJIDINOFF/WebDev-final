@@ -69,6 +69,28 @@ PostgreSQL (4 related tables), JWT in an httpOnly cookie, bcrypt, deployed on Re
 - **Bootstrap from CDN with SRI** (`integrity` hash): the browser refuses the file if the CDN content were tampered with.
 - Navbar name comes from the JWT payload (`name`), so no extra DB query per page.
 
+## 2c. Authorisation, librarian area and profile
+- **Defence in depth:** librarian pages are guarded twice. `requireLibrarianPage` (not logged in -> login,
+  member -> 403 page) is only a convenience; the real protection is the API (`authenticate` + `requireRole('librarian')`).
+  Test: a member calling `GET /api/dashboard` directly gets 403, even if they type the URL.
+  Hiding a menu item is NOT security. Say this in the viva.
+- **Profile editing uses `req.user.id` from the verified token**, never an id from the URL/body, so a user can only
+  edit their own record (prevents IDOR: Insecure Direct Object Reference). Test: sending `role` or `id` in the body is ignored.
+- **Password change re-checks the current password** (protects an unlocked, logged-in computer) and re-hashes with bcrypt cost 12.
+- **JWT re-issued after a rename** because the token carries `name` for the navbar. Downside: token data can go stale until
+  re-issue (that is why it holds only non-sensitive data). The role is also in the token: if a librarian is demoted,
+  the old token stays valid until it expires (max 1 h). Mention as a trade-off of stateless JWTs.
+- **Dashboard:** one request, three queries run in parallel (`Promise.all`); counts done with SQL subqueries (not loading rows into JS).
+- **Bug I found and fixed (good story for "how did you find and resolve defects"):** in Express 5 `req.query` is read-only, so
+  express-validator's `toInt()/toBoolean()` did not change it. Result: `?available=true` was silently ignored (a book with 0 copies
+  still appeared) and `limit/page` stayed strings. Found by testing against real data, fixed with `matchedData(req)`.
+  Lesson: a test that only checked "200 OK" would not have caught it; assert on the DATA. Add a regression test in step 8.
+- **Modal forms:** PUT replaces the whole record, so the edit form always sends every field. Server errors (duplicate ISBN,
+  copies below on-loan) are shown inside the modal. Client cover-URL `pattern="https?://.+"` mirrors the server rule
+  (`type=url` alone accepts `javascript:` URLs).
+- Mobile: Category column hidden below `md`, author shown under the title, so the Edit/Delete buttons stay on screen.
+  Loans/members tables scroll horizontally inside `.table-responsive` on phones (known limitation).
+
 ## 3. Database (schema.sql) (report section 4)
 - Tables: `users`, `categories`, `books`, `loans`. Relations: category 1—N books; user 1—N loans;
   book 1—N loans (a user↔book many-to-many resolved by `loans`).
@@ -125,7 +147,7 @@ TODO: fill with references once the report is written.
 
 ## 8. Testing — TODO (step 8)
 Plan: functional, validation, security (SQL injection attempt, missing token, wrong role, rate limit),
-plus the concurrency test above.
+plus the concurrency test above, plus a regression test for the `available=true` filter (Express 5 query bug).
 
 ## 9. Things to be honest about (critical evaluation)
 - JWT not revocable; no refresh tokens; no CSRF token (relies on SameSite=Strict).

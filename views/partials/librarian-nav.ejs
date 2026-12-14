@@ -1,0 +1,5 @@
+<ul class="nav nav-pills mb-4 flex-wrap">
+  <% [['dashboard','/librarian','Dashboard'],['books','/librarian/books','Books'],['categories','/librarian/categories','Categories'],['loans','/librarian/loans','Loans'],['users','/librarian/users','Members']].forEach(function (t) { %>
+    <li class="nav-item"><a class="nav-link<%= active === t[0] ? ' active' : '' %>" href="<%= t[1] %>"><%= t[2] %></a></li>
+  <% }) %>
+</ul>

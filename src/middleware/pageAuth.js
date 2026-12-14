@@ -20,4 +20,11 @@ function requireLogin(req, res, next) {
   return res.redirect('/login?next=' + encodeURIComponent(req.originalUrl));
 }
 
-module.exports = { attachUser, requireLogin };
+// Librarian-only pages: not logged in -> login; logged in as a member -> 403 page.
+function requireLibrarianPage(req, res, next) {
+  if (!res.locals.user) return res.redirect('/login?next=' + encodeURIComponent(req.originalUrl));
+  if (res.locals.user.role !== 'librarian') return res.status(403).render('403', { title: 'Access denied' });
+  return next();
+}
+
+module.exports = { attachUser, requireLogin, requireLibrarianPage };
