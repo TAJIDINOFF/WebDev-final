@@ -1,7 +1,11 @@
 // PostgreSQL connection pool.
 // Configuration comes only from environment variables (never hard-coded).
 require('dotenv').config();
-const { Pool } = require('pg');
+const { Pool, types } = require('pg');
+
+// Return SQL DATE columns as plain 'YYYY-MM-DD' strings. By default node-pg
+// converts them to JS Date objects, which can shift the day across time zones.
+types.setTypeParser(types.builtins.DATE, (value) => value);
 
 const isProduction = process.env.NODE_ENV === 'production';
 
