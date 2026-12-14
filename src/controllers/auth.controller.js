@@ -1,24 +1,12 @@
 const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken');
 const pool = require('../db/pool');
+const { cookieOptions, signToken } = require('../utils/token');
 
 const BCRYPT_COST = 12;
 
 // Used to keep login timing similar when the email does not exist,
 // so an attacker cannot tell "unknown email" from "wrong password".
 const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', BCRYPT_COST);
-
-const cookieOptions = () => ({
-  httpOnly: true,                                   // not readable by browser JS
-  secure: process.env.NODE_ENV === 'production',    // HTTPS only in production
-  sameSite: 'strict',                               // not sent on cross-site requests (CSRF)
-});
-
-function signToken(user) {
-  return jwt.sign({ id: user.id, role: user.role, name: user.full_name }, process.env.JWT_SECRET, {
-    expiresIn: process.env.JWT_EXPIRES_IN || '1h',
-  });
-}
 
 const publicUser = (u) => ({ id: u.id, full_name: u.full_name, email: u.email, role: u.role });
 

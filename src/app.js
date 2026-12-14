@@ -6,6 +6,8 @@ const authRoutes = require('./routes/auth.routes');
 const booksRoutes = require('./routes/books.routes');
 const categoriesRoutes = require('./routes/categories.routes');
 const loansRoutes = require('./routes/loans.routes');
+const usersRoutes = require('./routes/users.routes');
+const dashboardRoutes = require('./routes/dashboard.routes');
 const pagesRoutes = require('./routes/pages.routes');
 const { attachUser } = require('./middleware/pageAuth');
 const errorHandler = require('./middleware/errorHandler');
@@ -24,6 +26,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/books', booksRoutes);
 app.use('/api/categories', categoriesRoutes);
 app.use('/api/loans', loansRoutes);
+app.use('/api/users', usersRoutes);
+app.use('/api/dashboard', dashboardRoutes);
 
 // Unknown API route -> 404 JSON (not an HTML page)
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));

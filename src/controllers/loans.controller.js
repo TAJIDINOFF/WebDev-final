@@ -1,3 +1,4 @@
+const { matchedData } = require('express-validator');
 const pool = require('../db/pool');
 const withTransaction = require('../db/transaction');
 
@@ -106,9 +107,7 @@ async function mine(req, res, next) {
 // GET /api/loans?status=active|overdue|returned&page=&limit=   (librarian)
 async function listAll(req, res, next) {
   try {
-    const { status } = req.query;
-    const page = req.query.page || 1;
-    const limit = req.query.limit || 20;
+    const { status, page = 1, limit = 20 } = matchedData(req, { locations: ['query'] });
 
     const filters = {
       active: 'l.returned_at IS NULL',
@@ -127,4 +126,4 @@ async function listAll(req, res, next) {
   } catch (err) { next(err); }
 }
 
-module.exports = { borrow, giveBack, mine, listAll };
+module.exports = { borrow, giveBack, mine, listAll, LOAN_SELECT, finePerDay };

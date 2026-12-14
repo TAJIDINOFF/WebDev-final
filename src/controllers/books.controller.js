@@ -1,17 +1,17 @@
+const { matchedData } = require('express-validator');
 const pool = require('../db/pool');
+const { escapeLike } = require('../utils/sql');
 
 const COLUMNS = `b.id, b.title, b.author, b.isbn, b.category_id, c.name AS category,
                  b.total_copies, b.available_copies, b.cover_url`;
 
-// Escape LIKE wildcards so a search for "100%" matches the literal text.
-const escapeLike = (s) => s.replace(/[\\%_]/g, '\\$&');
 
 // GET /api/books?search=&category_id=&available=true&page=1&limit=12
 async function list(req, res, next) {
   try {
-    const { search, category_id, available } = req.query;
-    const page = req.query.page || 1;
-    const limit = req.query.limit || 12;
+    // matchedData returns the VALIDATED and SANITISED values (numbers/booleans). In Express 5
+    // req.query is read-only, so the sanitisers (toInt/toBoolean) cannot change it in place.
+    const { search, category_id, available, page = 1, limit = 12 } = matchedData(req, { locations: ['query'] });
 
     // Build the WHERE clause dynamically, but ONLY the placeholders ($n) are
     // concatenated; user values always go in the params array (no SQL injection).
