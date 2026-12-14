@@ -5,6 +5,7 @@ const validate = require('../middleware/validate');
 const authenticate = require('../middleware/auth');
 const requireRole = require('../middleware/requireRole');
 const { fullNameRule, emailRule, passwordRule } = require('../middleware/rules');
+const { loginLimiter } = require('../middleware/rateLimit');
 
 const router = express.Router();
 router.use(authenticate);
@@ -19,6 +20,7 @@ router.get('/',
 router.put('/me', fullNameRule(), emailRule(), validate, controller.updateMe);
 
 router.put('/me/password',
+  loginLimiter,
   body('current_password').isString().notEmpty().withMessage('Current password is required'),
   passwordRule('new_password'),
   validate, controller.changePassword);

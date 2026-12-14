@@ -7,6 +7,9 @@ const pagination = document.getElementById('pagination');
 const resultInfo = document.getElementById('resultInfo');
 const PAGE_SIZE = 12;
 
+// The filters apply live, so pressing Enter must not submit/reload the page.
+document.getElementById('filters').addEventListener('submit', (e) => e.preventDefault());
+
 let currentPage = 1;
 let requestCounter = 0;   // lets us ignore slow responses that arrive out of order
 

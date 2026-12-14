@@ -4,6 +4,7 @@ const controller = require('../controllers/auth.controller');
 const validate = require('../middleware/validate');
 const authenticate = require('../middleware/auth');
 const { fullNameRule, emailRule, passwordRule } = require('../middleware/rules');
+const { loginLimiter, registerLimiter } = require('../middleware/rateLimit');
 
 const router = express.Router();
 
@@ -14,8 +15,8 @@ const loginRules = [
   body('password').isString().notEmpty().withMessage('Password is required'),
 ];
 
-router.post('/register', registerRules, validate, controller.register);
-router.post('/login', loginRules, validate, controller.login);
+router.post('/register', registerLimiter, registerRules, validate, controller.register);
+router.post('/login', loginLimiter, loginRules, validate, controller.login);
 router.post('/logout', controller.logout);
 router.get('/me', authenticate, controller.me);
 

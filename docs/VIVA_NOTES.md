@@ -48,7 +48,40 @@ PostgreSQL (4 related tables), JWT in an httpOnly cookie, bcrypt, deployed on Re
 - **Input validation:** express-validator on every route; `validate` returns 400 + field list.
   Cover URL limited to http/https (blocks `javascript:` URLs → XSS).
 - **XSS:** see section 2b (textContent + EJS escaping). `<%- include() %>` is only used for partials, never for user data.
-- TODO (step 6): helmet, CORS, rate limit, body limit — explain each header/limit.
+
+### 2d. Server hardening (src/middleware/security.js, rateLimit.js, errorHandler.js, config.js) (report section 3)
+- **helmet** sets security headers. Be able to explain each one:
+  - `Content-Security-Policy`: whitelist of where scripts/styles/images/fetch may come from (`default-src 'self'`; scripts
+    and styles also from cdn.jsdelivr.net for Bootstrap; `connect-src 'self'`; `frame-ancestors 'none'`; `object-src 'none'`).
+    No inline scripts or styles anywhere in my views, so I did NOT need `'unsafe-inline'`. Demo: injecting
+    `<script>` via DevTools does not run, and `fetch('https://evil.example')` is blocked.
+  - `Strict-Transport-Security` (HSTS): browser must use HTTPS for this site for 180 days (ignored over http, so safe locally).
+  - `X-Content-Type-Options: nosniff`: browser must not guess MIME types.
+  - `X-Frame-Options: DENY` + `frame-ancestors 'none'`: cannot be put in an iframe (clickjacking).
+  - `Referrer-Policy: no-referrer`, `Cross-Origin-Opener-Policy`; `X-Powered-By` removed (does not advertise Express).
+  - `upgrade-insecure-requests` only in production (it would break plain-http localhost).
+  - `img-src https:`: trade-off. Librarians paste cover URLs from any site, so images may come from any https host.
+    A stricter alternative is to allow only covers.openlibrary.org, or to upload and host the images myself.
+- **CORS:** `origin: CORS_ORIGIN`, `credentials: true`. The `cors` package always answers with MY origin; a page on another
+  site is blocked by the BROWSER because the header does not match its origin. CORS is not authentication: curl/Postman ignore it.
+  My pages use same-origin requests, so CORS does not affect them.
+- **CSRF:** `SameSite=Strict` cookie + the API only accepts `application/json` (no urlencoded parser), and a cross-site page
+  cannot send JSON with cookies without a CORS preflight that my policy rejects. No CSRF token needed; mention as a trade-off.
+- **Rate limiting (express-rate-limit):** login and password change count only FAILED requests (10 per 15 min per IP), sign-up counts
+  all requests, whole API 300 per 15 min. Returns `429` + `Retry-After` / `RateLimit` headers. Limits are env variables
+  (`AUTH_RATE_LIMIT_MAX`, `API_RATE_LIMIT_MAX`). Limitations: in-memory store, so it resets on restart and is not shared between
+  instances (production fix: Redis store); validation errors (400) also count as failed attempts.
+- **trust proxy = 1 in production:** Render's reverse proxy terminates TLS and forwards to my app over http. Without
+  trusting it, `req.ip` would be the proxy for every user (one shared rate limit) and `Secure` cookies would not work.
+  Tested: with `X-Forwarded-For` the log shows the client IP. Only trust ONE hop; trusting more lets clients spoof their IP.
+- **Body limit 10 KB** -> 413 `Request body is too large`; malformed JSON -> 400 `Invalid JSON` (not the parser's raw message).
+- **Error handler:** 5xx in production returns only `Internal server error` (no stack trace/SQL message); in development the
+  real message helps debugging. API errors are JSON, page errors render `error.ejs`.
+- **Logging:** one line per request (method, path, status, ms, user id, IP). Never logs bodies, cookies or query strings.
+- **Fail-fast config (`assertConfig`):** the app refuses to start in production if `JWT_SECRET` is missing, shorter than 32 chars or
+  looks like a placeholder, or `CORS_ORIGIN`/`DATABASE_URL` are missing. Better than discovering it on the first login.
+- **Defence in depth summary:** validation (express-validator) + parameterised SQL + output encoding (textContent) + CSP +
+  httpOnly cookie + role checks on the server + rate limiting. Any single layer can fail; the others still protect.
 
 ## 2b. Frontend (report section 5) (views/, public/js/)
 - **Split of responsibility:** the server renders the page shell with EJS (navbar adapts to the logged-in
@@ -153,7 +186,7 @@ plus the concurrency test above, plus a regression test for the `available=true`
 - JWT not revocable; no refresh tokens; no CSRF token (relies on SameSite=Strict).
 - No payments for fines; no email notifications; no password reset.
 - Demo librarian credentials are in `seed.sql` (change on the deployed DB).
-- Rate limiting is in-memory (resets on restart / not shared across instances). (TODO step 6)
+- Rate limiting is in-memory (resets on restart / not shared across instances); `img-src https:` is broad; no audit log table.
 
 ## 10. AI acknowledgement (report section 8)
 Claude Code was used as a coding assistant. I must declare this in the report and be able to explain
