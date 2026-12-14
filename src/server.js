@@ -1,5 +1,5 @@
 // Entry point: validates the configuration, reads PORT from the environment and starts the app.
-require('dotenv').config();
+require('dotenv').config({ quiet: true });   // quiet: no start-up banner in the logs
 const { assertConfig } = require('./config');
 assertConfig();
 const app = require('./app');

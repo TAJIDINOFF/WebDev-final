@@ -8,7 +8,8 @@
     "dev": "nodemon src/server.js",
     "db:init": "node src/db/init.js",
     "db:reset": "node src/db/init.js --reset",
-    "test": "echo \"No tests yet\" && exit 0"
+    "test": "jest --runInBand",
+    "test:coverage": "jest --runInBand --coverage"
   },
   "license": "ISC",
   "dependencies": {
@@ -26,9 +27,23 @@
     "validator": "^13.15.35"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14"
+    "jest": "^30.5.2",
+    "nodemon": "^3.1.14",
+    "supertest": "^7.3.2"
   },
   "engines": {
     "node": ">=20"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "setupFiles": [
+      "<rootDir>/tests/setup.js"
+    ],
+    "testTimeout": 30000,
+    "collectCoverageFrom": [
+      "src/**/*.js",
+      "!src/server.js",
+      "!src/db/init.js"
+    ]
   }
 }

@@ -199,9 +199,23 @@ Pick two endpoints and be ready to show them in DevTools → Network:
 auth: JWT cookie vs sessions; hosting: Render vs Azure/self-managed. Prepare 1 rejected alternative + reason each.
 TODO: fill with references once the report is written.
 
-## 8. Testing — TODO (step 8)
-Plan: functional, validation, security (SQL injection attempt, missing token, wrong role, rate limit),
-plus the concurrency test above, plus a regression test for the `available=true` filter (Express 5 query bug).
+## 8. Testing (report section 7) (tests/, docs/TESTING.md)
+- **Tools:** Jest (runner) + Supertest (real HTTP requests against the Express app, no open port). 112 tests, 7 files, ~8 s.
+  Coverage about 91 % statements / 92 % lines. Not covered: browser JS (checked with scripted Playwright runs and by hand).
+- **Isolation:** a SEPARATE test database (`TEST_DATABASE_URL`); `tests/setup.js` refuses to run unless its name contains "test", so
+  tests can never wipe real data. Every file rebuilds schema + demo data, so tests do not depend on each other.
+- **Test types (be able to name them):** functional, validation (400s), security (injection, forged/expired/unsigned tokens, 401 vs 403,
+  IDOR, headers, CORS, body limit, rate limit), configuration (refuses weak production secret), concurrency.
+- **"Does a test actually catch bugs?"  Mutation check:** I deliberately broke the code three ways. The filter regression test and the
+  role-check tests failed as they should. Removing `FOR UPDATE` was NOT detected by my first 5-request race test, so I wrote a 30-request
+  stress test that fails 4/4 without the lock and passes with it. Lesson: a concurrency test must create real contention; a green test
+  suite is only as good as what it can detect.
+- **Defects found and fixed (7, listed in docs/TESTING.md):** best stories: (1) Express 5 read-only `req.query` made `available=true`
+  silently do nothing; (2) librarian e-mail normalisation mismatch would have locked me out of the deployed site; (3) too-weak race test.
+- **Rate-limit test is in its own file** because the limiter's counter lives in memory per process; a fresh file = fresh counter.
+- **Why cost-4 bcrypt hashes in test fixtures?** Only to keep tests fast; the auth tests assert the real API stores cost-12 hashes.
+- **Known gaps (say so):** no automated browser (end-to-end) tests in the repo, no load/performance test, no CI pipeline yet
+  (could add GitHub Actions running `npm test` against a Postgres service container).
 
 ## 9. Things to be honest about (critical evaluation)
 - JWT not revocable; no refresh tokens; no CSRF token (relies on SameSite=Strict).

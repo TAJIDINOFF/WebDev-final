@@ -5,7 +5,7 @@
 //  - --reset         -> drop everything first; refused when NODE_ENV=production
 //
 // The librarian password comes from the environment (LIBRARIAN_PASSWORD), never from the repository.
-require('dotenv').config();
+require('dotenv').config({ quiet: true });   // quiet: no start-up banner in the logs
 const fs = require('fs');
 const path = require('path');
 const bcrypt = require('bcrypt');

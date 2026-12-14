@@ -1,6 +1,6 @@
 // PostgreSQL connection pool.
 // Configuration comes only from environment variables (never hard-coded).
-require('dotenv').config();
+require('dotenv').config({ quiet: true });   // quiet: no start-up banner in the logs
 const { Pool, types } = require('pg');
 
 // Return SQL DATE columns as plain 'YYYY-MM-DD' strings. By default node-pg
