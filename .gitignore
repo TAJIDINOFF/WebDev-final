@@ -3,3 +3,6 @@ node_modules/
 *.log
 .DS_Store
 coverage/
+
+# Personal study notes and report drafts: never published
+private/

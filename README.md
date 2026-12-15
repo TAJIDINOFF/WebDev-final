@@ -53,7 +53,7 @@ src/
 views/           EJS pages and partials (librarian/ for staff pages)
 public/          css, js, images
 tests/           7 Jest + Supertest suites
-docs/            API, INSTALL, DEPLOY, TESTING, USER_GUIDE, ER diagram, VIVA_NOTES
+docs/            API, INSTALL, DEPLOY, TESTING, USER_GUIDE, ER diagram
 render.yaml      Render Blueprint
 ```
 
