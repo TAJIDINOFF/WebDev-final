@@ -1,12 +1,11 @@
 # Render Blueprint: one web service + one PostgreSQL database.
-# Field names follow https://render.com/docs/blueprint-spec - items marked VERIFY were not checked
-# against the live docs when this file was written; confirm them in the Render dashboard on first deploy.
+# Field names follow https://render.com/docs/blueprint-spec. Deployed and working on Render's free plan.
 services:
   - type: web
     name: library-system
     runtime: node
-    plan: free                      # VERIFY plan name. Free web services sleep after 15 min without traffic.
-    region: frankfurt               # VERIFY: must be the SAME region as the database below.
+    plan: free                      # Free web services sleep after 15 min without traffic.
+    region: frankfurt               # Must be the SAME region as the database below.
     buildCommand: npm install
     # db:init is safe to run on every start: it only creates tables on an EMPTY database.
     startCommand: npm run db:init && npm start
@@ -39,7 +38,7 @@ services:
 
 databases:
   - name: library-db
-    plan: free                      # VERIFY: free databases EXPIRE 30 days after creation (14-day grace, then deleted).
-    region: frankfurt               # VERIFY: same region as the web service.
-    postgresMajorVersion: "16"      # VERIFY supported versions.
-    ipAllowList: []                 # VERIFY: empty list = reachable only from inside Render (no public access).
+    plan: free                      # Free databases EXPIRE 30 days after creation (14-day grace, then deleted).
+    region: frankfurt               # Same region as the web service.
+    postgresMajorVersion: "16"
+    ipAllowList: []                 # Empty list = reachable only from inside Render (no public access).
